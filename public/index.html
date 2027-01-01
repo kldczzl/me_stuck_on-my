@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3c2618" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Stuck On Me 3D" />
+  <title>Stuck On Me 3D · 贴我头上</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/style.css?v=25" />
+</head>
+<body>
+  <!-- Full-Screen 3D WebGL Cottage Scene -->
+  <canvas id="scene-canvas" class="scene-canvas"></canvas>
+
+  <!-- 3D Projected Nameplates, Mochi Zzz & Speech Bubbles -->
+  <div id="scene-labels" class="scene-labels" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Torn-Paper Top Result Banner (Green for Correct / Coral-Red for Wrong / Drumroll) -->
+  <div id="result-banner" class="result-banner hidden" role="status"></div>
+
+  <!-- ==================== SCREEN 1: HOME ==================== -->
+  <main id="screen-home" class="screen overlay-screen active">
+    <div class="home-layout">
+      <header class="home-title-float">
+        <div class="torn-sign">
+          <h1>STUCK ON ME <span class="badge-3d">3D</span></h1>
+          <p class="subtitle">贴我头上 · 木屋猜词派对 · 非官方网页版</p>
+        </div>
+      </header>
+
+      <div class="stage-spacer-home"></div>
+
+      <section class="parchment-panel home-card interactive">
+        <div class="field-row-compact">
+          <input
+            id="input-name"
+            type="text"
+            maxlength="12"
+            placeholder="输入你的昵称（例如：小番茄、阿明）"
+            autocomplete="nickname"
+          />
+        </div>
+
+        <div class="field-group compact">
+          <span class="field-label">选一个小人 · 拖动旋转，轻点挥手</span>
+          <div id="avatar-picker" class="avatar-picker-row"></div>
+        </div>
+
+        <div class="home-actions">
+          <button id="btn-create-room" class="btn btn-primary btn-lg">
+            <span>🏠 创建 3D 圆桌房间</span>
+          </button>
+
+          <div class="join-row">
+            <input
+              id="input-room-code"
+              type="text"
+              maxlength="4"
+              placeholder="4位房号"
+              autocapitalize="characters"
+              autocomplete="off"
+            />
+            <button id="btn-join-room" class="btn btn-secondary">加入房间</button>
+          </div>
+        </div>
+
+        <footer class="home-footer-inline">
+          <button id="btn-open-rules-home" class="link-btn">📖 玩法说明</button>
+          <span class="dot">·</span>
+          <button id="btn-open-pwa-tip" class="link-btn">📲 添加到手机桌面</button>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: LOBBY ==================== -->
+  <main id="screen-lobby" class="screen overlay-screen">
+    <header class="top-bar interactive">
+      <button id="btn-leave-lobby" class="icon-btn" title="退出房间">←</button>
+      <div class="top-bar-center">
+        <span class="torn-chip">房号 <strong id="lobby-room-code">----</strong></span>
+        <span id="lobby-count-badge" class="pill-badge">1 / 8 人</span>
+      </div>
+      <div class="top-bar-right">
+        <button id="btn-copy-link" class="btn btn-gold btn-xs">📋 邀请好友</button>
+        <button id="btn-mute-lobby" class="icon-btn mute-btn" title="音效开关">🔊</button>
+        <button id="btn-rules-lobby" class="icon-btn rules-btn" title="玩法说明">?</button>
+      </div>
+    </header>
+
+    <div class="lobby-3d-viewport">
+      <div class="stage-drag-tip">👆 拖动环视木屋 · 点右后方 Mochi 小猫可撸猫 · 点唱片机放音乐</div>
+    </div>
+
+    <section class="lobby-drawer interactive">
+      <div class="lobby-drawer-scroll">
+        <div class="lobby-invite-strip">
+          <span class="invite-mini-tip">🎙️ 推荐和朋友语音连线</span>
+          <div class="invite-mini-btns">
+            <button id="btn-change-my-avatar" class="chip-btn dark">换小人</button>
+            <button id="btn-copy-code" class="chip-btn dark">复制房号</button>
+          </div>
+        </div>
+
+        <button type="button" id="open-packs">
+          <span id="pack-covers" aria-hidden="true"></span>
+          <span class="pack-text"><strong id="pack-title"></strong><span id="pack-sub"></span></span>
+          <span id="pack-edit"></span>
+        </button>
+        <div class="drawer-block">
+          <div class="section-head">
+            <h2>🎈 生命模式</h2>
+            <span id="host-setting-hint" class="section-sub">房主可调</span>
+          </div>
+          <div class="mode-toggle" id="lives-mode-toggle">
+            <button class="mode-chip active" data-lives="1">
+              <strong>💥 标准爆棉模式</strong>
+              <small>每局 1 次猜测，猜错原地爆白棉</small>
+            </button>
+            <button class="mode-chip" data-lives="3">
+              <strong>🎈 3气球生命模式</strong>
+              <small>猜错戳破 1 个气球，3 球全破才出局</small>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="sticky-bottom-bar" id="lobby-bottom-bar">
+        <div id="host-start-controls" class="start-controls">
+          <button id="btn-start-game" class="btn btn-primary btn-lg">
+            🚀 开始第 1 局
+          </button>
+          <button id="btn-start-practice" class="btn btn-wood btn-sm">
+            单人练习 · 加入 3 位练习伙伴
+          </button>
+        </div>
+        <div id="guest-wait-banner" class="wait-banner hidden">
+          ⏳ 等待房主挑选卡包并开始游戏...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- One table, one rack. The stage leaves room for the two controls below. -->
+  <main id="screen-game" class="screen overlay-screen">
+    <div class="game-3d-spacer"></div>
+    <span id="match-label"></span>
+    <header class="table-heading" id="turn-header-box">
+      <div class="turn-line">
+        <strong id="turn-title" aria-live="polite"></strong>
+      </div>
+      <div id="guess-mode-banner" class="paper-tag hidden">点一张牌猜词，再按问号取消</div>
+    </header>
+    <aside class="table-menu">
+      <span class="paper-tag clock-face" aria-label="回合倒计时">
+        <svg viewBox="0 0 24 24"><path d="M5 2h14M5 22h14M7 2v4c0 3 3 4 5 6s5 3 5 6v4M17 2v4c0 3-3 4-5 6s-5 3-5 6v4M8 6h8M8 19h8"/></svg>
+        <span id="turn-timer-pill">50</span>
+      </span>
+      <button id="btn-rules-game" class="paper-tag interactive" title="玩法" aria-label="玩法">
+        <svg viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h12v20H7a2 2 0 0 1-2-2zm0 16a2 2 0 0 1 2-2h12M10 8a2.4 2.4 0 1 1 3.9 2c-1.1.8-1.5 1.2-1.5 2m0 2.7v.1"/></svg>
+      </button>
+      <button id="btn-settings" class="paper-tag interactive" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24"><path d="m10 2-.6 2.5-2.1 1.2-2.4-.6-2 3.5 1.8 1.9v3L2.9 15.4l2 3.5 2.4-.6 2.1 1.2.6 2.5h4l.6-2.5 2.1-1.2 2.4.6 2-3.5-1.8-1.9v-3l1.8-1.9-2-3.5-2.4.6-2.1-1.2L14 2Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+      </button>
+    </aside>
+    <div id="seat-controls" class="seat-controls">
+      <button class="interactive" id="seat-prev" aria-label="查看左边的玩家">‹</button>
+      <button class="interactive" id="seat-next" aria-label="查看右边的玩家">›</button>
+    </div>
+    <div class="scores">
+      <div class="paper-tag point-card">
+        <span class="secret-tag">?</span><span class="coin"></span><strong id="my-points">0</strong><small>分</small>
+        <span id="my-balloons-badge" class="hidden"></span>
+      </div>
+      <div class="party-meter">
+        派对 <span id="party-level-text">0/3</span>
+        <div class="party-groove"><div id="party-bar-fill"></div></div>
+      </div>
+    </div>
+    <footer class="rack-controls">
+      <button class="rack-action interactive" id="btn-next-turn" title="跳过本回合，交给下一位" aria-label="跳过">
+        跳过
+      </button>
+      <button class="rack-action interactive" id="btn-toggle-guess" title="猜词" aria-label="猜词" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><rect x="7" y="3" width="18" height="26" rx="3"/><path d="M12 12a4 4 0 1 1 6.7 3c-1.8 1.4-2.7 2-2.7 4m0 4v.15"/></svg>
+      </button>
+    </footer>
+    <button id="btn-fullscreen" class="interactive hidden" title="切换全屏" aria-label="切换全屏">
+      <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+    </button>
+  </main>
+
+  <div id="modal-decks" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pack-heading">
+    <section class="parchment-panel modal-card pack-book">
+      <header class="pack-header">
+        <h3 id="pack-heading">选择卡包</h3>
+        <button id="close-packs" aria-label="关闭卡包">×</button>
+      </header>
+      <div id="pack-rounds" role="group" aria-label="选择局次"></div>
+      <div id="pack-tools">
+        <span>每局从勾选的卡包中抽 1 包</span>
+        <div><button id="pick-all">全选</button><button id="clear-packs">清空</button></div>
+      </div>
+      <div id="deck-list" class="deck-grid"></div>
+      <div id="pack-preview" class="hidden">
+        <div class="preview-heading">
+          <button id="prev-pack" aria-label="上一包">‹</button>
+          <strong id="preview-title"></strong>
+          <button id="next-pack" aria-label="下一包">›</button>
+        </div>
+        <small id="preview-detail" class="hidden"></small>
+        <div id="preview-cards"></div>
+      </div>
+      <div class="pack-actions">
+        <div>
+          <strong id="pool-count" aria-live="polite"></strong>
+          <button id="show-cards">查看卡牌</button>
+        </div>
+        <button class="btn btn-primary" id="apply-packs">确定</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="房间设置">
+    <div class="parchment-panel modal-card table-settings">
+      <h3>房间 <span id="game-room-chip"></span></h3>
+      <p class="modal-desc" id="game-deck-chip"></p>
+      <div class="sound-row">音效 <button id="btn-mute-game" class="mute-btn icon-btn" aria-label="开关音效">🔊</button>
+        <button id="btn-music-game" class="btn btn-wood btn-sm">背景音乐</button></div>
+      <button id="btn-back-lobby-game" class="btn btn-outline">结束本盘并返回大厅</button>
+      <button id="btn-close-settings" class="btn btn-primary">继续游戏</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Confirm Guess Modal -->
+  <div id="modal-confirm-guess" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-panel">
+      <div class="modal-emoji" id="confirm-guess-emoji">🐼</div>
+      <h3>锁定最终猜测？</h3>
+      <p class="modal-desc">
+        确定你额头上贴的是 <strong id="confirm-guess-name">大熊猫</strong> 吗？<br/>
+        <small>确认后将奏响悬念鼓点 🥁 公开揭晓！</small>
+      </p>
+      <p id="confirm-guess-warn" class="warn-note">⚠️ 猜错你的小人就会膨胀炸成漫天白棉！</p>
+      <div class="modal-actions">
+        <button id="btn-confirm-guess-cancel" class="btn btn-outline">再想想</button>
+        <button id="btn-confirm-guess-ok" class="btn btn-danger">🥁 锁定揭晓！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round Finished / Victory Modal -->
+  <div id="modal-finish" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-panel finish-card">
+      <div class="finish-crown" id="finish-icon">👑</div>
+      <div id="finish-round"></div>
+      <h2 id="finish-title">本局结束！</h2>
+      <p id="finish-subtitle" class="modal-desc"></p>
+
+      <div class="reveal-box">
+        <div class="reveal-title" id="reveal-title">本局排名 · 额头牌 · 得分</div>
+        <div id="finish-reveal-list" class="reveal-list"></div>
+      </div>
+
+      <div id="finish-host-actions" class="modal-actions stack">
+        <button id="btn-play-again" class="btn btn-primary btn-lg">开始下一局</button>
+        <button id="btn-finish-lobby" class="btn btn-outline">返回大厅</button>
+      </div>
+      <p id="finish-guest-wait" class="wait-note hidden">⏳ 等待房主开启下一局...</p>
+    </div>
+  </div>
+
+  <!-- Inspect Forehead Card Modal -->
+  <div id="modal-inspect" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-panel inspect-card">
+      <div class="inspect-owner" id="inspect-owner">TA 额头上贴着</div>
+      <div class="inspect-big-card">
+        <div class="inspect-emoji" id="inspect-emoji">🐼</div>
+        <div class="inspect-name" id="inspect-name">大熊猫</div>
+        <div class="inspect-hint" id="inspect-hint">特征小提示：黑白配色</div>
+      </div>
+      <button id="btn-close-inspect" class="btn btn-primary">关闭</button>
+    </div>
+  </div>
+
+  <!-- Rules & Controls Modal -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-panel rules-card">
+      <h3>📖《Stuck On Me 3D》玩法与操作</h3>
+      <ol class="rules-list">
+        <li>一盘三局。房主分别为每局选好候选卡包。每局随机抽 1 包，从中抽 24 张牌。三局总分最高者获胜，同分并列。</li>
+        <li>你看不到自己的牌。点其他玩家可以看清他们的牌，左右箭头可以换人查看。</li>
+        <li>轮到你时，问一个能用「是」或「不是」回答的问题。每人 50 秒，时间到自动换人。提问者或房主也可以点下方「跳过」。</li>
+        <li>点击或滑动排除卡牌，换人后仍然保留。想恢复哪张牌，单独点一下那张牌。</li>
+        <li>只有自己的回合才能猜牌。点问号后选牌并确认，再次点问号可取消。换人时未提交的猜测自动取消。</li>
+        <li>按猜中顺序计分。第一个得 7 分，第二个得 5 分，第三个起每人得 4 分。猜错得 0 分，三气球模式下扣一个气球。</li>
+        <li>多人局只剩一人未出局、未猜中时，最后一轮限时 50 秒，只能提交一次。猜错、放弃或超时未提交均得 0 分。</li>
+      </ol>
+      <a class="pack-credit" href="/vendor/OpenMoji.txt" target="_blank" rel="noopener">卡牌插画改编自 OpenMoji · CC BY-SA 4.0</a>
+      <button id="btn-close-rules" class="btn btn-primary">明白啦！</button>
+    </div>
+  </div>
+
+  <!-- PWA Install Tip Modal -->
+  <div id="modal-pwa" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-panel rules-card">
+      <h3>📲 添加到手机桌面全屏畅玩</h3>
+      <div class="pwa-steps">
+        <p><strong>🍎 iPhone / iPad (Safari)：</strong><br/>点底部「分享」⬆️ →「添加到主屏幕」，全屏体验如原生 App！</p>
+        <p><strong>🤖 安卓手机 (Chrome / Edge / 夸克)：</strong><br/>点菜单 ⋮ →「添加到主屏幕」或「安装应用」。</p>
+        <p><strong>💬 微信内打开：</strong><br/>建议点右上角 ⋯ 选择「在默认浏览器中打开」，3D 更丝滑且切后台不断连！</p>
+      </div>
+      <button id="btn-close-pwa" class="btn btn-primary">好的</button>
+    </div>
+  </div>
+
+  <script src="/vendor/three.min.js"></script>
+  <script src="/vendor/card-shapes.js?v=13"></script>
+  <script src="/three-kingdoms-art.js?v=19"></script>
+  <script src="/dish-art.js?v=23"></script>
+  <script src="/pet-art.js?v=24"></script>
+  <script src="/skin-art.js?v=26"></script>
+  <script src="/card-art.js?v=25"></script>
+  <script src="/puppets.js?v=13"></script>
+  <script src="/scene3d.js?v=16"></script>
+  <script src="/app.js?v=25"></script>
+</body>
+</html>
