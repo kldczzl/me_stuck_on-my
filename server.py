@@ -18,7 +18,7 @@ ANIME_NAMES_FILE = BASE_DIR / "data" / "anime-jp.json"
 
 ROOM_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 MAX_PLAYERS = 8
-TURN_DURATION_SECONDS = 50
+TURN_DURATION_SECONDS = 120
 SERVER_PORT = web.AppKey("port", int)
 
 # Official 8 Stuck On Me felt puppet presets
