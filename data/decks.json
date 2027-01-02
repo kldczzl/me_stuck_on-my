@@ -1240,8 +1240,8 @@
     {"id": "magicfuns-19", "name": "口球", "hint": "女用玩具", "art": ["1F514"]},
     {"id": "magicfuns-20", "name": "充气娃娃", "hint": "男用玩具", "art": ["1F9FF"]},
     {"id": "magicfuns-21", "name": "硅胶仿真娃娃", "hint": "男用玩具", "art": ["1FAAC"]},
-    {"id": "magicfuns-22", "name": "阴道球", "hint": "女用玩具", "art": ["1FAA7"]}
-    {"id": "magicfuns-23", "name": "调教棒", "hint": "女用玩具", "art": ["1F36D"]}
+    {"id": "magicfuns-22", "name": "阴道球", "hint": "女用玩具", "art": ["1FAA7"]},
+    {"id": "magicfuns-23", "name": "调教棒", "hint": "女用玩具", "art": ["1F36D"]},
     {"id": "magicfuns-24", "name": "互动飞机杯", "hint": "双用玩具", "art": ["1F3FA"]}
   ]}
 ]
