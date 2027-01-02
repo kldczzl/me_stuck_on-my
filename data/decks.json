@@ -1218,7 +1218,7 @@
     {"id": "relationship-35", "name": "青梅竹马", "hint": "恋爱关系", "art": ["pet:dachshund"]},
     {"id": "relationship-36", "name": "骨科", "hint": "恋爱关系", "art": ["pet:pug"]}
   ]},
-    {"id": "magicfuns", "name": "神秘玩具", "icon": "🔞", "color": "#327688", "description": "肛塞,双头龙,假寄吧,飞机杯", "cards": [
+  {"id": "magicfuns", "name": "神秘玩具", "icon": "🔞", "color": "#327688", "description": "肛塞,双头龙,假寄吧,飞机杯", "cards": [
     {"id": "magicfuns-1", "name": "肛塞", "hint": "双用玩具", "art": ["1FAA0"]},
     {"id": "magicfuns-2", "name": "仅震动肛塞", "hint": "双用玩具", "art": ["1F353"]},
     {"id": "magicfuns-3", "name": "遥控震动肛塞", "hint": "双用玩具", "art": ["1FAD2"]},
@@ -1241,5 +1241,7 @@
     {"id": "magicfuns-20", "name": "充气娃娃", "hint": "男用玩具", "art": ["1F9FF"]},
     {"id": "magicfuns-21", "name": "硅胶仿真娃娃", "hint": "男用玩具", "art": ["1FAAC"]},
     {"id": "magicfuns-22", "name": "阴道球", "hint": "女用玩具", "art": ["1FAA7"]}
+    {"id": "magicfuns-23", "name": "调教棒", "hint": "女用玩具", "art": ["1F36D"]}
+    {"id": "magicfuns-24", "name": "互动飞机杯", "hint": "双用玩具", "art": ["1F3FA"]}
   ]}
 ]
